@@ -16,7 +16,7 @@ let audioContext = null; // For Web Audio API playback
 // Replace with the actual path or asset name of your voice sample file
 // You'll need to create this asset or provide the URL.
 // For this example, we'll assume an asset named 'my-voice-sample.wav' exists.
-const VOICE_SAMPLE_URL = './my-voice-sample.wav'; // Placeholder
+const VOICE_SAMPLE_URL = './my-voice-sample.mp3'; // Updated to use the .mp3 asset
 
 if (!SpeechRecognition) {
   alert('Your browser does not support the Web Speech API. Please try Chrome or Edge.');
@@ -87,7 +87,7 @@ if (!SpeechRecognition) {
       translationDiv.textContent += '\nGenerating speech...';
       const ttsResult = await websim.textToSpeech({
         text: translatedText,
-        voice_sample: VOICE_SAMPLE_URL, // Use the placeholder voice sample
+        voice_sample: VOICE_SAMPLE_URL, // Use the updated voice sample URL
       });
 
       if (ttsResult && ttsResult.url) {
@@ -97,8 +97,6 @@ if (!SpeechRecognition) {
       } else {
          translationDiv.textContent = translatedText + '\nFailed to generate speech.';
       }
-
-
     } catch (error) {
       console.error('Translation or TTS failed:', error);
       translationDiv.textContent = 'Error occurred during translation or speech generation.';
@@ -118,7 +116,9 @@ if (!SpeechRecognition) {
         recognition.start();
     } catch (e) {
         console.error('Speech recognition start error:', e);
-        transcriptDiv.textContent = 'Error starting recognition. Microphone might be in use or permissions not granted.';
+        // Provide a more informative message in the UI
+        transcriptDiv.textContent = `Error starting recognition: ${e.message}. Please ensure you have granted microphone permissions for this site and that your microphone is not being used by another application.`;
+        // Keep buttons as they are (start enabled) to allow retrying after fixing permissions
     }
   });
 
@@ -146,15 +146,17 @@ if (!SpeechRecognition) {
 
         // Optional: Add visual feedback when playing
         playButton.textContent = 'Playing...';
+        playButton.disabled = true; // Disable button while playing
         source.onended = () => {
             playButton.textContent = 'Play Translation';
+            playButton.disabled = false; // Re-enable after playing
         };
 
       } catch (error) {
         console.error('Error playing audio:', error);
         playButton.textContent = 'Error playing'; // Reset button text on error
+        playButton.disabled = false; // Re-enable in case of error
       }
     }
   });
 }
-
