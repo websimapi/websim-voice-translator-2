@@ -106,9 +106,9 @@ if (!SpeechRecognition) {
   recognition.onerror = (event) => {
     console.error('Speech recognition error:', event.error);
     transcriptDiv.textContent = 'Error: ' + event.error;
-    startButton.disabled = false;
-    stopButton.disabled = true;
-    playButton.disabled = true;
+    startButton.disabled = false; // Re-enable start button
+    stopButton.disabled = true; // Disable stop button
+    playButton.disabled = true; // Disable play button
   };
 
   startButton.addEventListener('click', () => {
@@ -118,7 +118,10 @@ if (!SpeechRecognition) {
         console.error('Speech recognition start error:', e);
         // Provide a more informative message in the UI
         transcriptDiv.textContent = `Error starting recognition: ${e.message}. Please ensure you have granted microphone permissions for this site and that your microphone is not being used by another application.`;
-        // Keep buttons as they are (start enabled) to allow retrying after fixing permissions
+        // Reset button states as if recognition didn't start successfully
+        startButton.disabled = false; // Keep start button enabled
+        stopButton.disabled = true; // Keep stop button disabled
+        playButton.disabled = true; // Keep play button disabled
     }
   });
 
